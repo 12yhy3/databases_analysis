@@ -133,53 +133,12 @@ GET /api/datasets/{id}/analysis/ingredient-counts
 GET /api/recipes/{id}
 ```
 
-## 你自己可以继续实现的分析功能
 
-下面这些功能已经适合你自己写，既能体现个人理解，又不会破坏当前最小版本。
-
-### 1. 每个菜系的平均食材数量
-
-目标：统计每种菜系的平均食材数，判断哪些菜系用料更复杂。
-
-建议接口：
+### 每个菜系的平均食材数量
 
 ```http
 GET /api/datasets/{id}/analysis/cuisine-ingredient-avg
 ```
-
-提示 SQL 思路：
-
-```sql
-SELECT cuisine, AVG(ingredient_count)
-FROM recipe
-WHERE source_id = ? AND cuisine IS NOT NULL
-GROUP BY cuisine
-ORDER BY AVG(ingredient_count) DESC;
-```
-
-### 2. 指定菜系的热门食材
-
-目标：输入一个菜系，例如 `italian`，统计这个菜系最常出现的食材。
-
-建议接口：
-
-```http
-GET /api/datasets/{id}/analysis/cuisines/{cuisine}/ingredients?limit=10
-```
-
-提示：需要在 `recipe`、`recipe_ingredient`、`ingredient` 三张表之间做 JOIN。
-
-### 3. 食材共现分析
-
-目标：统计哪些食材经常一起出现在同一道菜里，例如 `salt + olive oil`。
-
-建议接口：
-
-```http
-GET /api/datasets/{id}/analysis/ingredient-pairs?limit=10
-```
-
-提示：可以对 `recipe_ingredient` 表做自连接，同一道菜中两个不同食材组成一对。
 
 ## 测试
 
