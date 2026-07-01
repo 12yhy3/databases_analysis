@@ -72,8 +72,8 @@ public class DataSetImporter {
             throw new IOException("Dataset file must be a JSON array: " + file);
         }
         ArrayNode recipes = (ArrayNode) root;
-        System.out.printf("Read %s: records=%d, file=%s%n", split, recipes.size(), file);
-        return new SourceData(file, split, hasCuisine, recipes);
+        System.out.printf("Read %s: records=%d%n", split, recipes.size());
+        return new SourceData(split, hasCuisine, recipes);
     }
 
     private void createDatabase(ImportOptions options) throws SQLException {
@@ -93,7 +93,6 @@ public class DataSetImporter {
                     CREATE TABLE IF NOT EXISTS dataset_source (
                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
                         name VARCHAR(64) NOT NULL,
-                        file_path VARCHAR(512) NOT NULL,
                         record_count INT NOT NULL DEFAULT 0,
                         create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -156,17 +155,15 @@ public class DataSetImporter {
 
     private Map<String, Long> upsertDatasetSources(Connection connection, List<SourceData> sources) throws SQLException {
         String sql = """
-                INSERT INTO dataset_source (name, file_path, record_count)
-                VALUES (?, ?, ?)
+                INSERT INTO dataset_source (name, record_count)
+                VALUES (?, ?)
                 ON DUPLICATE KEY UPDATE
-                    file_path = VALUES(file_path),
                     record_count = VALUES(record_count)
                 """;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             for (SourceData source : sources) {
                 statement.setString(1, source.split);
-                statement.setString(2, source.file.toAbsolutePath().toString());
-                statement.setInt(3, source.recipes.size());
+                statement.setInt(2, source.recipes.size());
                 statement.addBatch();
             }
             statement.executeBatch();
@@ -331,7 +328,7 @@ public class DataSetImporter {
         throw new SQLException("Ingredient id not found: " + ingredientName);
     }
 
-    private record SourceData(Path file, String split, boolean hasCuisine, ArrayNode recipes) {
+    private record SourceData(String split, boolean hasCuisine, ArrayNode recipes) {
     }
 
     private record ImportCount(int recipeCount, int relationCount) {

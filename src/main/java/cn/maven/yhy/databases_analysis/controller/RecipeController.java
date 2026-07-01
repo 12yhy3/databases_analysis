@@ -16,6 +16,8 @@ public class RecipeController {
         this.datasetAnalysisService = datasetAnalysisService;
     }
 
+    // GET /api/recipes/{id}
+    // {id} 是原始 JSON 数据中的菜谱 id，不是数据库自增 id。
     @GetMapping("/{id}")
     public RecipeDetailResponse getRecipe(@PathVariable Long id) {
         return datasetAnalysisService.getRecipeDetail(id);

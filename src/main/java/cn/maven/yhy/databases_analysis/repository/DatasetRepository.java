@@ -1,9 +1,6 @@
 package cn.maven.yhy.databases_analysis.repository;
 
-import cn.maven.yhy.databases_analysis.dto.CuisineStatResponse;
-import cn.maven.yhy.databases_analysis.dto.DatasetSummaryResponse;
-import cn.maven.yhy.databases_analysis.dto.IngredientCountStatResponse;
-import cn.maven.yhy.databases_analysis.dto.IngredientStatResponse;
+import cn.maven.yhy.databases_analysis.dto.*;
 import cn.maven.yhy.databases_analysis.entity.DatasetSource;
 import cn.maven.yhy.databases_analysis.entity.Recipe;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,7 +21,7 @@ public class DatasetRepository {
 
     public List<DatasetSource> findAllDatasets() {
         return jdbcTemplate.query("""
-                SELECT id, name, file_path, record_count, create_time, update_time
+                SELECT id, name, record_count, create_time, update_time
                 FROM dataset_source
                 ORDER BY id
                 """, (rs, rowNum) -> mapDatasetSource(rs));
@@ -32,7 +29,7 @@ public class DatasetRepository {
 
     public Optional<DatasetSource> findDatasetById(Long id) {
         List<DatasetSource> datasets = jdbcTemplate.query("""
-                SELECT id, name, file_path, record_count, create_time, update_time
+                SELECT id, name, record_count, create_time, update_time
                 FROM dataset_source
                 WHERE id = ?
                 """, (rs, rowNum) -> mapDatasetSource(rs), id);
@@ -131,10 +128,22 @@ public class DatasetRepository {
         return new DatasetSource(
                 rs.getLong("id"),
                 rs.getString("name"),
-                rs.getString("file_path"),
                 rs.getInt("record_count"),
                 rs.getTimestamp("create_time").toLocalDateTime(),
                 rs.getTimestamp("update_time").toLocalDateTime()
         );
+    }
+
+    public List<CuisineIngredientAvgResponse> findCuisineIngredientAverage(Long datasetId) {
+        return jdbcTemplate.query("""
+                SELECT cuisine, AVG(ingredient_count) AS average_ingredient_count
+                FROM recipe
+                WHERE source_id = ? AND cuisine IS NOT NULL
+                GROUP BY cuisine
+                ORDER BY average_ingredient_count DESC
+                """, (rs, rowNum) -> new CuisineIngredientAvgResponse(
+                rs.getString("cuisine"),
+                rs.getDouble("average_ingredient_count")
+        ), datasetId);
     }
 }

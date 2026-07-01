@@ -10,6 +10,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 public class HealthController {
+    // 确认后端服务运行状态。
     @GetMapping("/health")
     public Map<String, Object> health() {
         return Map.of(

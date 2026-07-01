@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 public record DatasetSource(
         Long id,
         String name,
-        String filePath,
         Integer recordCount,
         LocalDateTime createTime,
         LocalDateTime updateTime

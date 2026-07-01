@@ -1,5 +1,6 @@
 package cn.maven.yhy.databases_analysis.controller;
 
+import cn.maven.yhy.databases_analysis.dto.CuisineIngredientAvgResponse;
 import cn.maven.yhy.databases_analysis.dto.CuisineStatResponse;
 import cn.maven.yhy.databases_analysis.dto.DatasetDetailResponse;
 import cn.maven.yhy.databases_analysis.dto.DatasetSummaryResponse;
@@ -24,20 +25,24 @@ public class DatasetController {
         this.datasetAnalysisService = datasetAnalysisService;
     }
 
+
     @GetMapping
     public List<DatasetSource> listDatasets() {
         return datasetAnalysisService.listDatasets();
     }
+
 
     @GetMapping("/{id}")
     public DatasetDetailResponse getDataset(@PathVariable Long id) {
         return datasetAnalysisService.getDatasetDetail(id);
     }
 
+
     @GetMapping("/{id}/analysis/summary")
     public DatasetSummaryResponse getSummary(@PathVariable Long id) {
         return datasetAnalysisService.getSummary(id);
     }
+
 
     @GetMapping("/{id}/analysis/cuisines")
     public List<CuisineStatResponse> getCuisineStats(
@@ -46,6 +51,13 @@ public class DatasetController {
     ) {
         return datasetAnalysisService.getCuisineStats(id, limit);
     }
+
+
+    @GetMapping("/{id}/analysis/cuisine-ingredient-avg")
+    public List<CuisineIngredientAvgResponse> getCuisineIngredientAverage(@PathVariable Long id) {
+        return datasetAnalysisService.getCuisineIngredientAvg(id);
+    }
+
 
     @GetMapping("/{id}/analysis/ingredients")
     public List<IngredientStatResponse> getTopIngredients(

@@ -8,6 +8,8 @@ import java.util.Map;
 
 @RestController
 public class HomeController {
+    // GET /
+    // 首页接口索引，方便浏览器直接访问根路径时看到当前项目可用接口。
     @GetMapping("/")
     public Map<String, Object> home() {
         return Map.of(
@@ -22,6 +24,7 @@ public class HomeController {
                         "GET /api/datasets/{id}/analysis/cuisines?limit=10",
                         "GET /api/datasets/{id}/analysis/ingredients?limit=10",
                         "GET /api/datasets/{id}/analysis/ingredient-counts",
+                        "GET /api/datasets/{id}/analysis/cuisine-ingredient-avg",
                         "GET /api/recipes/{id}"
                 )
         );

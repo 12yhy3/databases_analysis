@@ -13,6 +13,7 @@ import cn.maven.yhy.databases_analysis.repository.DatasetRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import cn.maven.yhy.databases_analysis.dto.CuisineIngredientAvgResponse;
 
 import java.util.List;
 
@@ -59,6 +60,11 @@ public class DatasetAnalysisService {
      * 2. Top ingredients for one specified cuisine.
      * 3. Ingredient pair co-occurrence statistics.
      */
+    public List<CuisineIngredientAvgResponse> getCuisineIngredientAvg(Long datasetId) {
+        getDatasetOrThrow(datasetId);
+        return datasetRepository.findCuisineIngredientAverage(datasetId);
+    }
+
 
     public RecipeDetailResponse getRecipeDetail(Long recipeId) {
         Recipe recipe = datasetRepository.findRecipeById(recipeId)
